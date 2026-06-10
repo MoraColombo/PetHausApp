@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetHaus - App de Monitoreo Inteligente para Mascotas</title>
+    <!-- Tailwind CSS para el diseño estético premium -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para íconos interactivos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts para tipografías modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 50%, #16192b 0%, #080a10 100%);
+            color: #f3f4f6;
+            transition: all 0.4s ease;
+        }
+
+        /* Efectos de Brillo de Neón Inspirados en tus Imágenes */
+        .neon-glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+            border: 1px solid rgba(6, 182, 212, 0.4);
+        }
+        .neon-glow-violet {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+        }
+        .text-neon-cyan {
+            color: #06b6d4;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+        }
+        .text-neon-violet {
+            color: #d946ef;
+            text-shadow: 0 0 10px rgba(217, 70, 239, 0.5);
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(24, 27, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Animación de Latido de Corazón */
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        .heart-pulse {
+            animation: pulseHeart 0.8s infinite ease-in-out;
+        }
+
+        /* Animación para simular el paneo de cámara */
+        @keyframes cameraPan {
+            0%, 100% { transform: scale(1.05) translate(0, 0); }
+            50% { transform: scale(1.08) translate(-10px, -5px); }
+        }
+        .camera-feed {
+            animation: cameraPan 20s infinite ease-in-out;
+        }
+
+        /* Ocultar scrollbar por defecto */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #080a10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262b40;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+
+    <!-- TOAST NOTIFICATIONS PREMIUM -->
+    <div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-3 max-w-sm pointer-events-none"></div>
+
+    <!-- PANEL DE CONTROL / SWITCHER DE DISPOSITIVO Y SIMULADOR -->
+    <div class="glass-panel py-3 px-6 flex flex-wrap gap-4 items-center justify-between border-b border-white/10 z-30">
+        <div class="flex items-center gap-3">
+            <!-- LOGO PETHAUS OFICIAL EN SVG (Inspirado en Imagen 3) -->
+            <div class="w-10 h-10 bg-gradient-to-tr from-violet-600 to-cyan-500 rounded-xl flex items-center justify-center p-1.5 shadow-lg shadow-cyan-500/20">
+                <svg viewBox="0 0 512 512" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Base de las paredes izquierdas y derechas -->
+                    <path d="M110,310 L110,430 C110,440 118,448 128,448 L188,448" />
+                    <path d="M402,310 L402,430 C402,440 394,448 384,448 L324,448" />
+                    <!-- Techos laterales -->
+                    <path d="M60,310 L110,310 L220,200" />
+                    <path d="M452,310 L402,310 L292,200" />
+                    <!-- Cabeza con orejas del perro/gato fusionada arriba -->
+                    <path d="M220,200 C204,140 180,95 180,95 C180,95 220,105 256,155 C292,105 332,95 332,95 C332,95 308,140 292,200" />
+                    <!-- Cola/Bucle interno elegante que dibuja la entrada -->
+                    <path d="M220,200 C220,250 276,270 276,320 C276,380 182,380 182,448" />
+                    <path d="M292,200 C292,250 332,280 332,350 L332,448" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent flex items-center gap-1.5">
+                    PetHaus <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 font-semibold border border-cyan-500/20">PROTOTIPO INTERACTIVO</span>
+                </h1>
+                <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Inspirado en tu Identidad de Marca</p>
+            </div>
+        </div>
+
+        <!-- Botones de Alternancia de Vista -->
+        <div class="flex items-center gap-2 bg-slate-900/90 p-1 rounded-xl border border-white/10">
+            <button onclick="setViewMode('mobile')" id="btn-view-mobile" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-md">
+                <i class="fa-solid fa-mobile-screen-button"></i> Vista Móvil (Fiel a tus fotos)
+            </button>
+            <button onclick="setViewMode('desktop')" id="btn-view-desktop" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-desktop"></i> Vista Escritorio (Dashboard Expandido)
+            </button>
+        </div>
+
+        <!-- Consola de Simulación Rápida -->
+        <div class="flex items-center gap-4 bg-slate-900/60 p-2 rounded-xl border border-white/5">
+            <span class="text-[10px] uppercase font-extrabold text-cyan-400 tracking-wider"><i class="fa-solid fa-sliders mr-1"></i> Simulador IA:</span>
+            <div class="flex gap-2">
+                <button onclick="simulateHighActivity()" class="px-2 py-1 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 rounded text-[10px] font-bold text-red-400 transition-all">
+                    🔥 Ritmo Alto
+                </button>
+                <button onclick="simulateRest()" class="px-2 py-1 bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/30 rounded text-[10px] font-bold text-violet-400 transition-all">
+                    😴 Dormir
+                </button>
+                <button onclick="triggerSocialInteraction()" class="px-2 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded text-[10px] font-bold text-cyan-400 transition-all">
+                    🐾 +1 Interacción
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE CONTAINER -->
+    <div class="flex-grow overflow-y-auto flex items-center justify-center p-4 md:p-8 relative" id="workspace">
+
+        <!-- ==================== VISTA 1: MODO CELULAR (PREMIUM IPHONE MOCKUP) ==================== -->
+        <div id="mobile-device-frame" class="relative mx-auto my-auto w-[390px] h-[820px] rounded-[55px] border-[10px] border-slate-800 bg-[#080a10] shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col transition-all duration-500 scale-95 md:scale-100 z-10 ring-4 ring-white/5">
+            <!-- Dynamic Island -->
+            <div class="absolute top-2 left-1/2 -translate-x-1/2 w-28 h-7 bg-black rounded-full z-50 flex items-center justify-center">
+                <div class="w-3.5 h-3.5 bg-slate-900 rounded-full ml-auto mr-4"></div>
+            </div>
+            
+            <!-- Barra de Estado Superior -->
+            <div class="h-11 px-6 flex items-center justify-between text-[11px] text-white font-bold select-none z-40 shrink-0">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-signal"></i>
+                    <span class="text-[9px]">5G</span>
+                    <i class="fa-solid fa-battery-three-quarters text-emerald-400 text-xs"></i>
+                </div>
+            </div>
+
+            <!-- CONTENIDO DE LA PANTALLA MÓVIL (Intercambiable mediante router interno) -->
+            <div id="mobile-screen-content" class="flex-grow overflow-y-auto overflow-x-hidden pb-20 px-5 text-slate-100 flex flex-col gap-4">
+                
+                <!-- PANTALLA: INICIO (HOME) - ESTILO IMAGEN 2 -->
+                <div id="m-screen-home" class="space-y-4 pt-1">
+                    <!-- Brand Header -->
+                    <div class="flex items-center justify-between mt-2">
+                        <div class="flex items-center gap-2">
+                            <!-- Logo miniatura oficial en SVG -->
+                            <div class="w-7 h-7 text-cyan-400">
+                                <svg viewBox="0 0 512 512" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M110,310 L110,430 C110,440 118,448 128,448 L188,448" />
+                                    <path d="M402,310 L402,430 C402,440 394,448 384,448 L324,448" />
+                                    <path d="M60,310 L110,310 L220,200" />
+                                    <path d="M452,310 L402,310 L292,200" />
+                                    <path d="M220,200 C204,140 180,95 180,95 C180,95 220,105 256,155 C292,105 332,95 332,95 C332,95 308,140 292,200" />
+                                    <path d="M220,200 C220,250 276,270 276,320 C276,380 182,380 182,448" />
+                                    <path d="M292,200 C292,250 332,280 332,350 L332,448" />
+                                </svg>
+                            </div>
+                            <span class="text-xl font-bold tracking-tight text-white">PetHaus</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="showToast('Notificación', 'No hay nuevas alertas en el sector.', 'info')" class="relative text-slate-400 hover:text-white p-1">
+                                <i class="fa-regular fa-bell text-lg"></i>
+                                <span class="absolute top-0.5 right-0.5 w-2 h-2 bg-violet-500 rounded-full"></span>
+                            </button>
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center font-bold text-xs shadow-md border border-white/10" onclick="switchMobileTab('profile')">
+                                BR
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Streaming Live Card -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs uppercase tracking-widest font-extrabold text-slate-400">En Vivo Ahora</span>
+                            <span onclick="switchMobileTab('camera')" class="text-xs text-violet-400 font-bold hover:underline cursor-pointer">Ver todo</span>
+                        </div>
+
+                        <!-- Video Stream Player (Estilo Imagen 2) -->
+                        <div class="relative w-full h-[220px] rounded-3xl overflow-hidden glass-panel border border-white/10 group shadow-lg shadow-black/40">
+                            <!-- Simulated Streaming Dog (Using Breathing CSS Panning Animation) -->
+                            <img id="stream-dog-image" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=800" alt="Dog Stream" class="w-full h-full object-cover camera-feed opacity-90 transition-all duration-700">
+                            
+                            <!-- AI Overlay Frame bounding box -->
+                            <div id="ai-tracker-box" class="absolute border-2 border-cyan-400 rounded-xl transition-all duration-1000" style="top: 25%; left: 35%; width: 100px; height: 100px; box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);">
+                                <div class="absolute -top-6 left-0 bg-cyan-400/90 text-slate-950 text-[8px] px-1.5 py-0.5 rounded font-black uppercase tracking-wider flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-950 animate-ping"></span>
+                                    <span id="ai-tracking-label">BRUNO [ACTIVO]</span>
+                                </div>
+                                <!-- Esquinas de tracking enfocadas -->
+                                <div class="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-white"></div>
+                                <div class="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-white"></div>
+                                <div class="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-white"></div>
+                                <div class="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-white"></div>
+                            </div>
+
+                            <!-- LIVE Badge & Camera Selector Overlays -->
+                            <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-red-600 px-3 py-1 rounded-full text-[9px] font-bold text-white uppercase tracking-wider shadow shadow-black/50 animate-pulse">
+                                <span class="w-1.5 h-1.5 bg-white rounded-full"></span> LIVE
+                            </div>
+                            <button onclick="takeSnapshot()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center border border-white/10 hover:bg-black/60 transition-all" title="Tomar Foto">
+                                <i class="fa-solid fa-camera text-xs"></i>
+                            </button>
+
+                            <!-- Controles inferiores de Audio/Visión sobre video -->
+                            <div class="absolute bottom-3 left-3 flex items-center gap-2">
+                                <button onclick="toggleAudio()" id="btn-audio-stream" class="w-8 h-8 rounded-full bg-cyan-500/90 text-slate-950 flex items-center justify-center shadow-lg transition-all hover:scale-105">
+                                    <i class="fa-solid fa-volume-high text-xs"></i>
+                                </button>
+                                <button onclick="toggleNightVision()" id="btn-nv-stream" class="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center border border-white/10 hover:bg-violet-500/30 transition-all" title="Visión Nocturna">
+                                    <i class="fa-solid fa-moon text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-3 right-3 bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-mono text-white/90">
+                                14:32:07
+                            </div>
+                        </div>
+
+                        <!-- Active status card underneath (Fiel a Imagen 2) -->
+                        <div class="glass-panel p-4 rounded-b-3xl -mt-4 border-t-0 border-white/5 flex items-center justify-between shadow-md">
+                            <div>
+                                <h3 class="font-bold text-sm text-white" id="m-dog-name-display">Bruno</h3>
+                                <p class="text-[10px] text-slate-400 flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Sala Omega • Zona Cognitiva
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-950 text-cyan-400 border border-cyan-800/50">Activo</span>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid (Fiel a Imagen 2) -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="glass-panel p-3.5 rounded-2xl flex flex-col items-center justify-center text-center border border-white/5 shadow-md">
+                            <span class="text-2xl font-black text-violet-400 text-neon-violet" id="m-wellbeing-val">87</span>
+                            <span class="text-[10px] text-slate-400 font-bold mt-1">Bienestar</span>
+                        </div>
+                        <div class="glass-panel p-3.5 rounded-2xl flex flex-col items-center justify-center text-center border border-white/5 shadow-md">
+                            <span class="text-2xl font-black text-cyan-400 text-neon-cyan" id="m-steps-val">3.2k</span>
+                            <span class="text-[10px] text-slate-400 font-bold mt-1">Pasos hoy</span>
+                        </div>
+                        <div class="glass-panel p-3.5 rounded-2xl flex flex-col items-center justify-center text-center border border-white/5 shadow-md">
+                            <span class="text-2xl font-black text-emerald-400" id="m-state-val">98%</span>
+                            <span class="text-[10px] text-slate-400 font-bold mt-1">Estado</span>
+                        </div>
+                    </div>
+
+                    <!-- Biometrics Quick-Card -->
+                    <div class="glass-panel p-4 rounded-2xl border border-white/5 shadow-md">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">Biometría Médica</h4>
+                            <span class="text-[10px] text-emerald-400 font-bold"><i class="fa-solid fa-check mr-1"></i> Estable</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center border border-red-500/20 text-red-400">
+                                    <i class="fa-solid fa-heart-pulse text-lg heart-pulse"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-400">Frecuencia Cardiaca</p>
+                                    <p class="text-lg font-extrabold text-white"><span id="m-hr-val">92</span> <span class="text-xs text-slate-400 font-normal">BPM</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20 text-cyan-400">
+                                    <i class="fa-solid fa-temperature-three-quarters text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-400">Temperatura</p>
+                                    <p class="text-lg font-extrabold text-white"><span id="m-temp-val">38.4</span> <span class="text-xs text-slate-400 font-normal">°C</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANTALLA: CÁMARA DETALLADA (LIVE FEED EXPANDIDO) -->
+                <div id="m-screen-camera" class="space-y-4 pt-1 hidden">
+                    <div class="flex items-center gap-3 mt-2">
+                        <button onclick="switchMobileTab('home')" class="w-8 h-8 rounded-full bg-slate-900 border border-white/10 flex items-center justify-center text-slate-300">
+                            <i class="fa-solid fa-chevron-left text-sm"></i>
+                        </button>
+                        <h2 class="text-lg font-extrabold text-white">Monitoreo Expandido</h2>
+                    </div>
+
+                    <!-- Panel de stream alternativo con controles avanzados -->
+                    <div class="relative w-full h-[280px] rounded-3xl overflow-hidden glass-panel border border-white/10 shadow-lg">
+                        <img id="stream-camera-det" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=800" alt="Dog Stream Detallado" class="w-full h-full object-cover opacity-90">
+                        <div class="absolute top-3 left-3 bg-red-600 px-3 py-1 rounded-full text-[9px] font-bold text-white uppercase tracking-wider shadow">
+                            LIVE SEC 1
+                        </div>
+                        <div class="absolute bottom-3 left-3 bg-black/60 px-3 py-1.5 rounded-xl border border-white/5 text-[10px] text-cyan-400 font-mono">
+                            SALA OMEGA • CAM-A
+                        </div>
+                        <!-- Efecto interferencia simulado -->
+                        <div class="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-cyan-500/5 to-transparent bg-[length:100%_4px] opacity-40"></div>
+                    </div>
+
+                    <!-- Controles de Cámara Avanzados -->
+                    <div class="glass-panel p-4 rounded-2xl border border-white/5 space-y-3">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Ajustes de Streaming</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="toggleNightVision()" class="py-2.5 px-3 rounded-xl border border-white/10 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-moon text-violet-400"></i> Filtro Infrarojo
+                            </button>
+                            <button onclick="toggleAudio()" class="py-2.5 px-3 rounded-xl border border-white/10 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-microphone text-cyan-400"></i> Parlante Activo
+                            </button>
+                            <button onclick="takeSnapshot()" class="py-2.5 px-3 rounded-xl border border-white/10 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-camera text-emerald-400"></i> Captura Foto
+                            </button>
+                            <button onclick="showToast('Soporte', 'Dispensador activado en Sala Omega.', 'success')" class="py-2.5 px-3 rounded-xl border border-white/10 bg-slate-900 hover:bg-slate-800 text-xs font-bold text-slate-200 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cookie-bite text-amber-400"></i> Dar Premio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANTALLA: REPORTES E INTERACCIONES - ESTILO IMAGEN 1 -->
+                <div id="m-screen-reports" class="space-y-4 pt-1 hidden">
+                    <!-- IA Header (Fiel a Imagen 1) -->
+                    <div class="mt-2">
+                        <span class="text-[10px] text-slate-400 font-extrabold uppercase tracking-widest block">Reporte IA • Hoy</span>
+                        <h2 class="text-lg font-black text-white flex items-center justify-between">
+                            Análisis conductual
+                            <div class="w-7 h-7 rounded-full bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-xs text-violet-400">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                        </h2>
+                    </div>
+
+                    <!-- Highlight Card (Fiel a Imagen 1) -->
+                    <div class="bg-gradient-to-br from-violet-950/40 to-cyan-950/40 p-5 rounded-3xl border border-white/10 relative overflow-hidden shadow-xl">
+                        <!-- Blur de fondo -->
+                        <div class="absolute -top-12 -right-12 w-24 h-24 bg-violet-500/20 rounded-full filter blur-xl"></div>
+                        
+                        <span class="text-[9px] uppercase tracking-wider text-violet-400 font-black block mb-2">Insight Destacado</span>
+                        <div class="flex items-baseline gap-2 mb-2">
+                            <span class="text-5xl font-black text-cyan-400 text-neon-cyan" id="social-dogs-count">6</span>
+                            <span class="text-xs text-slate-300 font-medium">perros<br>interactuados</span>
+                        </div>
+                        <p class="text-xs text-white leading-relaxed italic mb-1">
+                            "<span id="owner-msg-dogname">Bruno</span> interactuó con 6 otros perros hoy."
+                        </p>
+                        <p class="text-[10px] text-slate-400">Sociabilidad por encima del promedio del grupo</p>
+                    </div>
+
+                    <!-- Red de Interacciones (La constelación - Fiel a Imagen 1) -->
+                    <div class="glass-panel p-4 rounded-3xl border border-white/5 shadow-md">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-3">Red de interacciones</span>
+                        
+                        <!-- Constellation Map SVG -->
+                        <div class="relative w-full h-[160px] bg-slate-950/80 rounded-2xl overflow-hidden border border-white/10 flex items-center justify-center">
+                            <svg id="constellation-svg" class="w-full h-full" viewBox="0 0 300 160">
+                                <!-- Enlaces a los nodos -->
+                                <g stroke="#8B5CF6" stroke-width="1.5" stroke-opacity="0.6">
+                                    <line x1="150" y1="80" x2="60" y2="40" class="conn" />
+                                    <line x1="150" y1="80" x2="240" y2="50" class="conn" />
+                                    <line x1="150" y1="80" x2="100" y2="130" class="conn" />
+                                    <line x1="150" y1="80" x2="210" y2="125" class="conn" />
+                                    <line x1="150" y1="80" x2="250" y2="100" class="conn" />
+                                    <line x1="150" y1="80" x2="70" y2="95" class="conn" />
+                                </g>
+
+                                <!-- Líneas extras de interconexión secundaria para un look más complejo de red -->
+                                <g stroke="#06B6D4" stroke-width="0.8" stroke-dasharray="2" stroke-opacity="0.4">
+                                    <line x1="60" y1="40" x2="70" y2="95" />
+                                    <line x1="240" y1="50" x2="250" y2="100" />
+                                    <line x1="100" y1="130" x2="210" y2="125" />
+                                </g>
+
+                                <!-- Nodo Central (Bruno) -->
+                                <circle cx="150" cy="80" r="10" fill="#ec4899" class="animate-pulse shadow-lg shadow-pink-500/50" />
+                                <circle cx="150" cy="80" r="15" fill="none" stroke="#ec4899" stroke-width="2" class="animate-ping" />
+
+                                <!-- Nodos de Amigos Perros con eventos click interactivos -->
+                                <g class="cursor-pointer">
+                                    <!-- Perro 1: Luna -->
+                                    <circle cx="60" cy="40" r="6" fill="#06b6d4" onclick="selectDogNode('Luna', 'Golden Retriever', 'Interactuaron 45 mins - Alta afinidad')" />
+                                    <!-- Perro 2: Rocco -->
+                                    <circle cx="240" cy="50" r="6" fill="#06b6d4" onclick="selectDogNode('Rocco', 'Pastor Alemán', 'Intercambiaron juguete favorito')" />
+                                    <!-- Perro 3: Lola -->
+                                    <circle cx="100" cy="130" r="6" fill="#06b6d4" onclick="selectDogNode('Lola', 'French Poodle', 'Jugaron a las corridas en patio')" />
+                                    <!-- Perro 4: Coco -->
+                                    <circle cx="210" cy="125" r="6" fill="#06b6d4" onclick="selectDogNode('Coco', 'Beagle', 'Olfateo amigable en recepción')" />
+                                    <!-- Perro 5: Milo -->
+                                    <circle cx="250" cy="100" r="6" fill="#06b6d4" onclick="selectDogNode('Milo', 'Jack Russell', 'Frenesí de saltos mutuo')" />
+                                    <!-- Perro 6: Simba -->
+                                    <circle cx="70" cy="95" r="6" fill="#06b6d4" onclick="selectDogNode('Simba', 'Labrador', 'Compartieron área de siesta')" />
+                                </g>
+                            </svg>
+                            <!-- Leyenda flotante -->
+                            <div class="absolute bottom-2 left-3 text-[8px] text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-md border border-white/5">
+                                Hacé clic en los nodos de color cian
+                            </div>
+                        </div>
+
+                        <!-- Detalles de nodo seleccionado dinámico -->
+                        <div id="social-details-panel" class="mt-3 bg-slate-900/50 p-2.5 rounded-xl border border-white/5 text-xs text-center">
+                            <p class="text-slate-400 text-[10px]">Toca una mascota para ver su afinidad de hoy</p>
+                        </div>
+                    </div>
+
+                    <!-- Actividad Social Gráfico de Línea (Fiel a Imagen 1) -->
+                    <div class="glass-panel p-4 rounded-3xl border border-white/5 shadow-md">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Actividad Social • Últimas 7H</span>
+                            <span class="text-[10px] text-emerald-400 font-extrabold bg-emerald-500/10 px-2 py-0.5 rounded-md">+26%</span>
+                        </div>
+                        <!-- Mini Simulated Sparkline -->
+                        <div class="w-full h-[60px] flex items-end gap-1 px-1">
+                            <div class="flex-grow h-[20%] bg-gradient-to-t from-violet-600/30 to-violet-500 rounded-t-sm" title="8am"></div>
+                            <div class="flex-grow h-[40%] bg-gradient-to-t from-violet-600/30 to-violet-500 rounded-t-sm" title="10am"></div>
+                            <div class="flex-grow h-[35%] bg-gradient-to-t from-violet-600/30 to-violet-500 rounded-t-sm" title="12pm"></div>
+                            <div class="flex-grow h-[85%] bg-gradient-to-t from-cyan-600/30 to-cyan-500 rounded-t-sm" title="2pm"></div>
+                            <div class="flex-grow h-[65%] bg-gradient-to-t from-cyan-600/30 to-cyan-500 rounded-t-sm" title="4pm"></div>
+                            <div class="flex-grow h-[90%] bg-gradient-to-t from-pink-600/30 to-pink-500 rounded-t-sm animate-pulse" title="Ahora"></div>
+                        </div>
+                        <div class="flex justify-between text-[9px] text-slate-500 mt-2 px-1">
+                            <span>8am</span>
+                            <span>12pm</span>
+                            <span>3pm</span>
+                            <span>Ahora</span>
+                        </div>
+                    </div>
+
+                    <!-- Dual Meters (Fiel a Imagen 1) -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="glass-panel p-3.5 rounded-2xl border border-white/5">
+                            <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Sociabilidad</span>
+                            <div class="flex items-baseline gap-1 mt-1">
+                                <span class="text-xl font-black text-white" id="social-bar-val">9.2</span>
+                                <span class="text-[10px] text-slate-500">/10</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-1.5 rounded-full mt-2 overflow-hidden border border-white/5">
+                                <div class="bg-gradient-to-r from-violet-500 to-cyan-400 h-full rounded-full transition-all duration-1000" style="width: 92%" id="social-bar-fill"></div>
+                            </div>
+                        </div>
+                        <div class="glass-panel p-3.5 rounded-2xl border border-white/5">
+                            <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Energía</span>
+                            <div class="flex items-baseline gap-1 mt-1">
+                                <span class="text-xl font-black text-white" id="energy-bar-val">7.8</span>
+                                <span class="text-[10px] text-slate-500">/10</span>
+                            </div>
+                            <div class="w-full bg-slate-900 h-1.5 rounded-full mt-2 overflow-hidden border border-white/5">
+                                <div class="bg-gradient-to-r from-cyan-400 to-emerald-400 h-full rounded-full transition-all duration-1000" style="width: 78%" id="energy-bar-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANTALLA: CONFIGURACIÓN DE PERFIL -->
+                <div id="m-screen-profile" class="space-y-4 pt-1 hidden">
+                    <div class="flex items-center gap-3 mt-2">
+                        <h2 class="text-lg font-extrabold text-white">Editar Perfil Mascota</h2>
+                    </div>
+
+                    <!-- Formulario de Configuración -->
+                    <div class="glass-panel p-4 rounded-3xl border border-white/5 space-y-3 shadow-md">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Nombre del Perro</label>
+                            <input type="text" id="input-dog-name" value="Bruno" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 transition-all">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Raza</label>
+                            <input type="text" id="input-dog-breed" value="Mestizo Hermoso" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 transition-all">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Edad (Años)</label>
+                                <input type="number" id="input-dog-age" value="3" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 transition-all">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Peso (kg)</label>
+                                <input type="number" id="input-dog-weight" value="18.5" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 transition-all">
+                            </div>
+                        </div>
+                        <button onclick="saveDogProfile()" class="w-full bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 text-slate-950 font-black text-xs py-3 rounded-xl transition-all shadow-md shadow-cyan-500/10">
+                            Guardar Cambios
+                        </button>
+                    </div>
+
+                    <!-- Datos Adicionales de Guardería -->
+                    <div class="glass-panel p-4 rounded-2xl border border-white/5 text-xs text-slate-400 space-y-2">
+                        <p class="font-bold text-white uppercase text-[9px] tracking-wider mb-2">Asignaciones en PetHaus</p>
+                        <div class="flex justify-between border-b border-white/5 pb-1">
+                            <span>Cuidador Asignado:</span>
+                            <span class="text-white font-medium">Martín Gómez</span>
+                        </div>
+                        <div class="flex justify-between border-b border-white/5 pb-1">
+                            <span>Box de descanso:</span>
+                            <span class="text-white font-medium">Box 12A - Silencioso</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Dieta Especial:</span>
+                            <span class="text-white font-medium">Solo croquetas húmedas</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTONES DE NAVEGACIÓN MÓVIL INFERIOR (Estilo Imagen 2) -->
+            <div class="absolute bottom-0 left-0 w-full h-[68px] glass-panel border-t border-white/10 flex items-center justify-around px-2 z-40 select-none pb-2">
+                <button onclick="switchMobileTab('home')" id="m-nav-home" class="flex flex-col items-center justify-center gap-1 text-violet-400 transition-all">
+                    <i class="fa-solid fa-house text-lg"></i>
+                    <span class="text-[9px] font-bold">Inicio</span>
+                </button>
+                <button onclick="switchMobileTab('camera')" id="m-nav-camera" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-white transition-all">
+                    <i class="fa-solid fa-video text-lg"></i>
+                    <span class="text-[9px] font-bold">Cámara</span>
+                </button>
+                <button onclick="switchMobileTab('reports')" id="m-nav-reports" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-white transition-all">
+                    <i class="fa-solid fa-chart-bar text-lg"></i>
+                    <span class="text-[9px] font-bold">Reportes</span>
+                </button>
+                <button onclick="switchMobileTab('profile')" id="m-nav-profile" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-white transition-all">
+                    <i class="fa-solid fa-paw text-lg"></i>
+                    <span class="text-[9px] font-bold">Perfil</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== VISTA 2: MODO ESCRITORIO (DASHBOARD COMPLETO) ==================== -->
+        <div id="desktop-dashboard" class="hidden w-full max-w-6xl grid grid-cols-12 gap-6 animate-fade-in z-10 p-2">
+            
+            <!-- Bloque Izquierdo: Streaming en Vivo Expandido -->
+            <div class="col-span-12 lg:col-span-7 space-y-6">
+                <div class="glass-panel p-5 rounded-3xl border border-white/10 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2.5 h-2.5 bg-red-600 rounded-full animate-ping"></span>
+                            <h2 class="text-lg font-black text-white">Transmisión del Área Cognitiva en Tiempo Real</h2>
+                        </div>
+                        <span class="text-xs text-slate-400">Canal: <strong>Sala Omega</strong></span>
+                    </div>
+
+                    <!-- Gran Reproductor de Video -->
+                    <div class="relative w-full h-[360px] rounded-2xl overflow-hidden border border-white/10 bg-slate-950">
+                        <img id="desktop-stream-image" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover camera-feed opacity-90" alt="Vista General">
+                        
+                        <!-- AI Framing overlay -->
+                        <div id="desktop-ai-box" class="absolute border-2 border-cyan-400 rounded-xl" style="top: 25%; left: 35%; width: 140px; height: 140px; box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);">
+                            <div class="absolute -top-7 left-0 bg-cyan-400 text-slate-950 text-[9px] px-2 py-0.5 rounded font-black uppercase tracking-wider flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+                                <span id="desktop-ai-label">BRUNO [ACTIVO]</span>
+                            </div>
+                        </div>
+
+                        <!-- Estado y Controles Flotantes -->
+                        <div class="absolute top-4 left-4 bg-red-600 px-3 py-1 rounded-full text-xs font-black text-white tracking-widest uppercase">
+                            LIVE
+                        </div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <button onclick="toggleAudio()" class="h-10 px-4 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-cyan-500/20 hover:scale-105 transition-all">
+                                <i class="fa-solid fa-volume-high"></i> Audio Integrado
+                            </button>
+                            <button onclick="toggleNightVision()" class="h-10 px-4 rounded-xl bg-black/60 hover:bg-black/80 border border-white/10 text-white font-bold text-xs flex items-center gap-2 transition-all">
+                                <i class="fa-solid fa-moon text-violet-400"></i> Visión Infraroja
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Datos Rápidos de Salud en Escritorio -->
+                    <div class="grid grid-cols-4 gap-4">
+                        <div class="bg-slate-950/60 p-4 rounded-2xl border border-white/5 text-center">
+                            <span class="text-slate-400 text-[10px] uppercase font-bold block mb-1">Ritmo Cardiaco</span>
+                            <div class="text-xl font-extrabold text-red-400 flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-heart-pulse heart-pulse text-sm"></i>
+                                <span id="d-hr-val">92</span> <span class="text-xs text-slate-500">BPM</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950/60 p-4 rounded-2xl border border-white/5 text-center">
+                            <span class="text-slate-400 text-[10px] uppercase font-bold block mb-1">Pasos de Hoy</span>
+                            <div class="text-xl font-extrabold text-cyan-400">
+                                <span id="d-steps-val">3,240</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950/60 p-4 rounded-2xl border border-white/5 text-center">
+                            <span class="text-slate-400 text-[10px] uppercase font-bold block mb-1">Temperatura</span>
+                            <div class="text-xl font-extrabold text-emerald-400">
+                                <span id="d-temp-val">38.4</span> <span class="text-xs text-slate-500">°C</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-950/60 p-4 rounded-2xl border border-white/5 text-center">
+                            <span class="text-slate-400 text-[10px] uppercase font-bold block mb-1">Bienestar Total</span>
+                            <div class="text-xl font-extrabold text-violet-400">
+                                <span id="d-wellbeing-val">87</span> <span class="text-xs text-slate-500">/100</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloque Derecho: Análisis Conductual, Red Social e Info -->
+            <div class="col-span-12 lg:col-span-5 space-y-6">
+                <!-- Red Conductual e Insight (Fiel a Imagen 1) -->
+                <div class="glass-panel p-6 rounded-3xl border border-white/10 shadow-xl space-y-6">
+                    <div>
+                        <span class="text-xs text-violet-400 font-extrabold uppercase tracking-widest block">Reporte IA Integrado</span>
+                        <h3 class="text-xl font-black text-white">Análisis Conductual Avanzado</h3>
+                    </div>
+
+                    <!-- Highlight Card -->
+                    <div class="bg-gradient-to-r from-violet-950/30 to-cyan-950/30 p-5 rounded-2xl border border-white/10 relative overflow-hidden">
+                        <span class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold block mb-1">Insight Destacado de Sociabilidad</span>
+                        <div class="text-3xl font-black text-white mb-2">
+                            <span id="d-social-dogs-count">6</span> Perros Interactuados
+                        </div>
+                        <p class="text-xs text-slate-200 leading-relaxed italic">
+                            "<span id="d-owner-msg-dogname">Bruno</span> interactuó activamente con 6 compañeros de juego de forma ejemplar."
+                        </p>
+                    </div>
+
+                    <!-- Mapa de Constelación Expandida -->
+                    <div class="space-y-3">
+                        <span class="text-xs uppercase tracking-wider font-extrabold text-slate-400 block">Esquema de Red de Compañeros</span>
+                        <div class="relative w-full h-[180px] bg-slate-950 rounded-2xl border border-white/10 flex items-center justify-center">
+                            <svg class="w-full h-full" viewBox="0 0 300 160">
+                                <g stroke="#8B5CF6" stroke-width="1.5" stroke-opacity="0.6">
+                                    <line x1="150" y1="80" x2="60" y2="45" />
+                                    <line x1="150" y1="80" x2="240" y2="45" />
+                                    <line x1="150" y1="80" x2="100" y2="135" />
+                                    <line x1="150" y1="80" x2="210" y2="125" />
+                                    <line x1="150" y1="80" x2="250" y2="105" />
+                                    <line x1="150" y1="80" x2="70" y2="95" />
+                                </g>
+                                <circle cx="150" cy="80" r="10" fill="#ec4899" class="animate-pulse" />
+                                <circle cx="150" cy="80" r="14" fill="none" stroke="#ec4899" stroke-width="2" class="animate-ping" />
+                                <g class="cursor-pointer">
+                                    <circle cx="60" cy="45" r="7" fill="#06b6d4" onclick="selectDogNode('Luna', 'Golden Retriever', 'Interactuaron 45 mins - Alta afinidad')" />
+                                    <circle cx="240" cy="45" r="7" fill="#06b6d4" onclick="selectDogNode('Rocco', 'Pastor Alemán', 'Intercambiaron juguete favorito')" />
+                                    <circle cx="100" cy="135" r="7" fill="#06b6d4" onclick="selectDogNode('Lola', 'French Poodle', 'Jugaron a las corridas en patio')" />
+                                    <circle cx="210" cy="125" r="7" fill="#06b6d4" onclick="selectDogNode('Coco', 'Beagle', 'Olfateo amigable en recepción')" />
+                                    <circle cx="250" cy="105" r="7" fill="#06b6d4" onclick="selectDogNode('Milo', 'Jack Russell', 'Frenesí de saltos mutuo')" />
+                                    <circle cx="70" cy="95" r="7" fill="#06b6d4" onclick="selectDogNode('Simba', 'Labrador', 'Compartieron área de siesta')" />
+                                </g>
+                            </svg>
+                        </div>
+                        <div id="d-social-details-panel" class="bg-slate-900/50 p-3 rounded-xl border border-white/5 text-xs text-center text-slate-300">
+                            Haz clic en los nodos flotantes para ver la bitácora de juego
+                        </div>
+                    </div>
+
+                    <!-- Configuración rápida de Mascota en Panel de Escritorio -->
+                    <div class="border-t border-white/10 pt-4 space-y-3">
+                        <span class="text-xs uppercase tracking-wider font-extrabold text-slate-400 block">Cambiar Mascota Activa</span>
+                        <div class="flex gap-2">
+                            <input type="text" id="desktop-input-name" value="Bruno" class="bg-slate-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 flex-grow">
+                            <button onclick="saveDesktopProfile()" class="px-4 bg-gradient-to-r from-violet-600 to-cyan-500 text-slate-950 font-extrabold text-xs rounded-xl hover:scale-102 transition-all">
+                                Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- AUDIO SIMULADO ELEMENT (Para efectos de interactividad de UI) -->
+    <audio id="beep-sound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+
+    <!-- LOGICA SCRIPT INTERACTIVA -->
+    <script>
+        // --- ESTADO GLOBAL DEL PROTOTIPO ---
+        let dogState = {
+            name: "Bruno",
+            breed: "Mestizo Hermoso",
+            age: 3,
+            weight: 18.5,
+            wellbeing: 87,
+            steps: 3240,
+            statePercent: 98,
+            hr: 92,
+            temp: 38.4,
+            isAudioOn: true,
+            isNightVision: false,
+            socialDogsCount: 6,
+            socialScore: 9.2,
+            energyScore: 7.8,
+            viewMode: 'mobile' // 'mobile' | 'desktop'
+        };
+
+        // Arreglo de comentarios simulados para cuando el usuario hace clic en los amigos perritos
+        const dogRelations = {
+            'Luna': { breed: 'Golden Retriever', text: 'Jugaron intensamente durante 45 minutos. Nivel de Sintonía: ¡Excelente!' },
+            'Rocco': { breed: 'Pastor Alemán', text: 'Compartieron juguetes interactivos y recorrieron la pista de obstáculos juntos.' },
+            'Lola': { breed: 'French Poodle', text: 'Persecución amistosa en la zona de césped del patio sur.' },
+            'Coco': { breed: 'Beagle', text: 'Saludo olfativo tranquilo y cordial en la hora de entrada.' },
+            'Milo': { breed: 'Jack Russell', text: 'Alta energía, saltaron juntos persiguiendo burbujas de jabón.' },
+            'Simba': { breed: 'Labrador', text: 'Tomaron una siesta reparadora compartiendo la misma colchoneta térmica.' }
+        };
+
+        // --- SISTEMA DE TOASTS ---
+        function showToast(title, text, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Colores por tipo
+            let borderClass = 'border-cyan-500/30';
+            let iconClass = 'fa-info-circle text-cyan-400';
+            if (type === 'success') {
+                borderClass = 'border-emerald-500/30';
+                iconClass = 'fa-circle-check text-emerald-400';
+            } else if (type === 'warning') {
+                borderClass = 'border-amber-500/30';
+                iconClass = 'fa-triangle-exclamation text-amber-400 animate-bounce';
+            }
+
+            toast.className = `glass-panel ${borderClass} p-4 rounded-2xl flex items-start gap-3 shadow-2xl transition-all duration-500 transform translate-y-2 opacity-0 max-w-sm pointer-events-auto`;
+            toast.innerHTML = `
+                <div class="p-1 rounded-lg bg-slate-900/80">
+                    <i class="fa-solid ${iconClass} text-base"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-xs text-white">${title}</h4>
+                    <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">${text}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-500 hover:text-white text-xs select-none">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+            
+            // Reproducción de sonido atrapando la promesa para prevenir el bloqueo de políticas de autoplay
+            try {
+                const beepSound = document.getElementById('beep-sound');
+                beepSound.volume = 0.15;
+                const playPromise = beepSound.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        // El sonido se reprodujo con éxito
+                    }).catch(error => {
+                        // El navegador bloqueó el autoplay de forma segura (silenciado en consola para evitar ruidos de error)
+                        console.log("Notificación visual generada. El sonido se reproducirá una vez que interactúes con la app.");
+                    });
+                }
+            } catch (e) {
+                console.log("No se pudo iniciar el audio de notificación:", e);
+            }
+
+            // Entrada y salida automáticas
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 500);
+            }, 4500);
+        }
+
+        // --- MANEJO DE VISTAS (MOVIL VS ESCRITORIO) ---
+        function setViewMode(mode) {
+            dogState.viewMode = mode;
+            const mobileFrame = document.getElementById('mobile-device-frame');
+            const desktopDashboard = document.getElementById('desktop-dashboard');
+            const btnMobile = document.getElementById('btn-view-mobile');
+            const btnDesktop = document.getElementById('btn-view-desktop');
+
+            if (mode === 'mobile') {
+                mobileFrame.classList.remove('hidden');
+                desktopDashboard.classList.add('hidden');
+                
+                // Actualizar botones de arriba
+                btnMobile.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-md";
+                btnDesktop.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-400 hover:text-white";
+                showToast("Cambio de Dispositivo", "Mostrando prototipo en un mockup de iPhone interactivo.", "info");
+            } else {
+                mobileFrame.classList.add('hidden');
+                desktopDashboard.classList.remove('hidden');
+                
+                // Actualizar botones de arriba
+                btnMobile.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 text-slate-400 hover:text-white";
+                btnDesktop.className = "px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-md";
+                showToast("Consola de Escritorio", "Mostrando el panel general de la administración de la guardería.", "info");
+            }
+            updateVisuals();
+        }
+
+        // --- NAVEGACION INTERNA DEL CELULAR MOCK ---
+        function switchMobileTab(tab) {
+            // Esconder todas las pantallas
+            document.getElementById('m-screen-home').classList.add('hidden');
+            document.getElementById('m-screen-camera').classList.add('hidden');
+            document.getElementById('m-screen-reports').classList.add('hidden');
+            document.getElementById('m-screen-profile').classList.add('hidden');
+
+            // Apagar luces de todos los botones de navegación inferior
+            const navButtons = ['m-nav-home', 'm-nav-camera', 'm-nav-reports', 'm-nav-profile'];
+            navButtons.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                btn.className = "flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-white transition-all";
+            });
+
+            // Encender la pantalla seleccionada y activar su respectivo botón inferior
+            if (tab === 'home') {
+                document.getElementById('m-screen-home').classList.remove('hidden');
+                document.getElementById('m-nav-home').className = "flex flex-col items-center justify-center gap-1 text-violet-400 transition-all";
+            } else if (tab === 'camera') {
+                document.getElementById('m-screen-camera').classList.remove('hidden');
+                document.getElementById('m-nav-camera').className = "flex flex-col items-center justify-center gap-1 text-cyan-400 transition-all";
+            } else if (tab === 'reports') {
+                document.getElementById('m-screen-reports').classList.remove('hidden');
+                document.getElementById('m-nav-reports').className = "flex flex-col items-center justify-center gap-1 text-pink-400 transition-all";
+            } else if (tab === 'profile') {
+                document.getElementById('m-screen-profile').classList.remove('hidden');
+                document.getElementById('m-nav-profile').className = "flex flex-col items-center justify-center gap-1 text-emerald-400 transition-all";
+            }
+        }
+
+        // --- ACTUALIZACIONES GENERALES DE INTERFAZ ---
+        function updateVisuals() {
+            // Actualizar textos del nombre del perro
+            document.getElementById('m-dog-name-display').innerText = dogState.name;
+            document.getElementById('owner-msg-dogname').innerText = dogState.name;
+            document.getElementById('d-owner-msg-dogname').innerText = dogState.name;
+
+            // Sincronizar inputs
+            document.getElementById('input-dog-name').value = dogState.name;
+            document.getElementById('desktop-input-name').value = dogState.name;
+
+            // Sincronizar métricas de biometría en móvil
+            document.getElementById('m-wellbeing-val').innerText = dogState.wellbeing;
+            document.getElementById('m-steps-val').innerText = (dogState.steps / 1000).toFixed(1) + 'k';
+            document.getElementById('m-state-val').innerText = dogState.statePercent + '%';
+            document.getElementById('m-hr-val').innerText = dogState.hr;
+            document.getElementById('m-temp-val').innerText = dogState.temp.toFixed(1);
+
+            // Sincronizar en Escritorio
+            document.getElementById('d-hr-val').innerText = dogState.hr;
+            document.getElementById('d-steps-val').innerText = dogState.steps.toLocaleString();
+            document.getElementById('d-temp-val').innerText = dogState.temp.toFixed(1);
+            document.getElementById('d-wellbeing-val').innerText = dogState.wellbeing;
+
+            // Reporte conductual
+            document.getElementById('social-dogs-count').innerText = dogState.socialDogsCount;
+            document.getElementById('d-social-dogs-count').innerText = dogState.socialDogsCount;
+            
+            // Barras de progreso de reportes
+            document.getElementById('social-bar-val').innerText = dogState.socialScore.toFixed(1);
+            document.getElementById('social-bar-fill').style.width = (dogState.socialScore * 10) + '%';
+            document.getElementById('energy-bar-val').innerText = dogState.energyScore.toFixed(1);
+            document.getElementById('energy-bar-fill').style.width = (dogState.energyScore * 10) + '%';
+
+            // Alerta crítica si la frecuencia cardíaca sube mucho (simulando seguridad)
+            if (dogState.hr > 140) {
+                document.getElementById('m-hr-val').className = "text-red-500 font-extrabold animate-pulse text-2xl";
+                document.getElementById('d-hr-val').className = "text-red-500 font-extrabold animate-pulse text-2xl";
+            } else {
+                document.getElementById('m-hr-val').className = "text-white font-extrabold";
+                document.getElementById('d-hr-val').className = "text-red-400 font-extrabold";
+            }
+        }
+
+        // --- ACCIONES INTERACTIVAS DEL VIDEO STREAMING ---
+        function toggleAudio() {
+            dogState.isAudioOn = !dogState.isAudioOn;
+            const btnMov = document.getElementById('btn-audio-stream');
+            
+            if (dogState.isAudioOn) {
+                btnMov.className = "w-8 h-8 rounded-full bg-cyan-500/90 text-slate-950 flex items-center justify-center shadow-lg hover:scale-105 transition-all";
+                btnMov.innerHTML = `<i class="fa-solid fa-volume-high text-xs"></i>`;
+                showToast("Audio de Sala", "Canal de audio bidireccional activado.", "success");
+            } else {
+                btnMov.className = "w-8 h-8 rounded-full bg-slate-900/80 text-slate-400 flex items-center justify-center border border-white/10 hover:bg-slate-800 transition-all";
+                btnMov.innerHTML = `<i class="fa-solid fa-volume-xmark text-xs"></i>`;
+                showToast("Audio de Sala", "Transmisión de sonido silenciada.", "warning");
+            }
+        }
+
+        function toggleNightVision() {
+            dogState.isNightVision = !dogState.isNightVision;
+            const images = [document.getElementById('stream-dog-image'), document.getElementById('stream-camera-det'), document.getElementById('desktop-stream-image')];
+            
+            images.forEach(img => {
+                if (dogState.isNightVision) {
+                    img.style.filter = "matrix(0.2, 1.2, 0.2, 0, 0, 0, 1.2, 0, 0, 0, 0.2, 1.2, 0, 0, 0, 0, 0, 0, 1, 0) brightness(1.3) contrast(1.1)"; // Filtro verde de visión nocturna
+                } else {
+                    img.style.filter = "none";
+                }
+            });
+
+            if (dogState.isNightVision) {
+                showToast("Filtro Infrarojo", "Modo nocturno de baja luminosidad activo.", "success");
+            } else {
+                showToast("Filtro Estándar", "Cámara normal a todo color.", "info");
+            }
+        }
+
+        // --- CAPTURA DE PANTALLA ---
+        function takeSnapshot() {
+            showToast("Foto Guardada", "Se capturó y descargó un cuadro del video directamente en tu galería.", "success");
+        }
+
+        // --- INTERACTIVIDAD CON NODOS SOCIALES ---
+        function selectDogNode(name, breed, text) {
+            const mPanel = document.getElementById('social-details-panel');
+            const dPanel = document.getElementById('d-social-details-panel');
+            
+            const content = `
+                <div class="text-left">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 text-[9px] font-black uppercase mb-1">${breed}</span>
+                    <p class="font-extrabold text-white text-xs">${name} & ${dogState.name}</p>
+                    <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">${text}</p>
+                </div>
+            `;
+
+            mPanel.innerHTML = content;
+            dPanel.innerHTML = content;
+            
+            // Animación de parpadeo temporal en el recuadro para indicar cambio
+            mPanel.classList.add('border-cyan-400/50');
+            dPanel.classList.add('border-cyan-400/50');
+            setTimeout(() => {
+                mPanel.classList.remove('border-cyan-400/50');
+                dPanel.classList.remove('border-cyan-400/50');
+            }, 600);
+        }
+
+        // --- GUARDADO DE PERFIL ---
+        function saveDogProfile() {
+            const newName = document.getElementById('input-dog-name').value.trim();
+            const newBreed = document.getElementById('input-dog-breed').value.trim();
+            const newAge = parseFloat(document.getElementById('input-dog-age').value);
+            const newWeight = parseFloat(document.getElementById('input-dog-weight').value);
+
+            if (newName) {
+                dogState.name = newName;
+                dogState.breed = newBreed || dogState.breed;
+                dogState.age = newAge || dogState.age;
+                dogState.weight = newWeight || dogState.weight;
+
+                updateVisuals();
+                showToast("Perfil Actualizado", `Guardamos los datos de ${dogState.name} de forma exitosa.`, "success");
+                switchMobileTab('home');
+            } else {
+                showToast("Error", "Por favor introduce un nombre válido.", "warning");
+            }
+        }
+
+        function saveDesktopProfile() {
+            const newName = document.getElementById('desktop-input-name').value.trim();
+            if (newName) {
+                dogState.name = newName;
+                updateVisuals();
+                showToast("Sincronización", `Se actualizó el nombre a ${dogState.name} en todo el ecosistema.`, "success");
+            }
+        }
+
+        // --- SIMULADORES IA DE CONSOLA ---
+        function simulateHighActivity() {
+            dogState.hr = 145;
+            dogState.temp = 39.1;
+            dogState.steps += 420;
+            dogState.wellbeing = 92;
+            dogState.energyScore = 9.5;
+            dogState.socialScore = 8.9;
+
+            // Mover el recuadro de seguimiento de IA rápidamente para dar sentido de dinamismo
+            const aiBox = document.getElementById('ai-tracker-box');
+            const dAiBox = document.getElementById('desktop-ai-box');
+            
+            aiBox.style.top = '10%';
+            aiBox.style.left = '45%';
+            dAiBox.style.top = '10%';
+            dAiBox.style.left = '45%';
+
+            document.getElementById('ai-tracking-label').innerText = "BRUNO [FRENESÍ DE JUEGO]";
+            document.getElementById('desktop-ai-label').innerText = "BRUNO [FRENESÍ DE JUEGO]";
+
+            updateVisuals();
+            showToast("Alerta Médica PetHaus", "Frecuencia cardíaca alta por juego enérgico. Un cuidador está acompañándolo.", "warning");
+        }
+
+        // --- SIMULACIÓN DE DESCANSO ---
+        function simulateRest() {
+            dogState.hr = 62;
+            dogState.temp = 38.1;
+            dogState.wellbeing = 95;
+            dogState.energyScore = 3.2;
+            dogState.socialScore = 7.1;
+
+            // Bajar el recuadro de IA porque el perro se acostó
+            const aiBox = document.getElementById('ai-tracker-box');
+            const dAiBox = document.getElementById('desktop-ai-box');
+            
+            aiBox.style.top = '50%';
+            aiBox.style.left = '20%';
+            dAiBox.style.top = '50%';
+            dAiBox.style.left = '20%';
+
+            document.getElementById('ai-tracking-label').innerText = "BRUNO [DURMIENDO]";
+            document.getElementById('desktop-ai-label').innerText = "BRUNO [DURMIENDO]";
+
+            // Activar visión nocturna automáticamente por relajación
+            if (!dogState.isNightVision) {
+                toggleNightVision();
+            }
+
+            updateVisuals();
+            showToast("Siesta Activa", "Se reporta baja frecuencia cardíaca estable. Bruno descansa tranquilamente.", "success");
+        }
+
+        function triggerSocialInteraction() {
+            dogState.socialDogsCount += 1;
+            dogState.socialScore = Math.min(10.0, dogState.socialScore + 0.2);
+            dogState.steps += 85;
+
+            updateVisuals();
+            showToast("Nueva Interacción Social", `${dogState.name} acaba de acercarse a olfatear a un nuevo compañero en la Sala Omega.`, "success");
+        }
+
+        // Ciclo automático para cambiar sutilmente los valores cada cierto tiempo y dar vida al dashboard
+        setInterval(() => {
+            if (dogState.hr < 130) {
+                dogState.hr += Math.random() > 0.5 ? 1 : -1;
+                dogState.steps += Math.floor(Math.random() * 3);
+                updateVisuals();
+            }
+        }, 3000);
+
+        // Inicializar el sistema
+        window.onload = function() {
+            updateVisuals();
+            showToast("¡Te damos la bienvenida a PetHaus!", "Este prototipo está listo para interactuar.", "success");
+        }
+    </script>
+</body>
+</html>
